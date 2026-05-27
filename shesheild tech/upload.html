@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Upload your photo securely for AI-powered deepfake detection and image misuse scanning." />
+  <title>Upload Photo — SheShield</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .upload-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--navbar-height) + var(--space-2xl)) var(--space-xl) var(--space-2xl);
+    }
+
+    .upload-wrapper {
+      max-width: 700px;
+      width: 100%;
+    }
+
+    .upload-header {
+      text-align: center;
+      margin-bottom: var(--space-2xl);
+    }
+
+    .upload-header h1 {
+      font-size: 2rem;
+      margin-bottom: var(--space-sm);
+      background: linear-gradient(135deg, var(--color-text), var(--color-accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .upload-header p {
+      color: var(--color-text-muted);
+    }
+
+    .upload-card {
+      padding: var(--space-2xl);
+    }
+
+    .scan-btn-wrapper {
+      text-align: center;
+      margin-top: var(--space-xl);
+    }
+
+    .scan-btn {
+      min-width: 200px;
+      font-size: 1.1rem;
+      padding: var(--space-md) var(--space-2xl);
+    }
+
+    .scan-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      animation: none;
+      box-shadow: none;
+    }
+
+    .scan-btn .spinner {
+      display: none;
+    }
+
+    .scan-btn.loading .btn-text {
+      display: none;
+    }
+    .scan-btn.loading .spinner {
+      display: inline-block;
+    }
+
+    /* Result section */
+    .scan-result {
+      display: none;
+      text-align: center;
+      margin-top: var(--space-xl);
+      padding: var(--space-xl);
+      border-radius: var(--radius-lg);
+      animation: fadeInUp 0.5s ease;
+    }
+
+    .scan-result.show {
+      display: block;
+    }
+
+    .scan-result.safe {
+      background: rgba(0, 230, 118, 0.08);
+      border: 1px solid rgba(0, 230, 118, 0.3);
+    }
+
+    .scan-result.risk {
+      background: rgba(255, 179, 0, 0.08);
+      border: 1px solid rgba(255, 179, 0, 0.3);
+    }
+
+    .scan-result.deepfake {
+      background: rgba(255, 23, 68, 0.08);
+      border: 1px solid rgba(255, 23, 68, 0.3);
+    }
+
+    .result-icon {
+      font-size: 3rem;
+      margin-bottom: var(--space-md);
+    }
+
+    .result-title {
+      font-size: 1.3rem;
+      margin-bottom: var(--space-sm);
+    }
+
+    .result-desc {
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+      margin-bottom: var(--space-lg);
+    }
+
+    .remove-btn {
+      margin-top: var(--space-md);
+    }
+
+    /* ========================
+       IMAGE QUALITY VALIDATOR UI
+       ======================== */
+
+    /* Quality Panel */
+    .quality-panel {
+      display: none;
+      margin-top: var(--space-xl);
+      animation: fadeInUp 0.5s ease;
+    }
+
+    .quality-panel.show {
+      display: block;
+    }
+
+    .quality-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-lg);
+    }
+
+    .quality-panel-title {
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .quality-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .quality-badge.passed {
+      background: rgba(0, 230, 118, 0.15);
+      color: var(--color-success);
+      box-shadow: 0 0 16px rgba(0, 230, 118, 0.25);
+    }
+
+    .quality-badge.failed {
+      background: rgba(255, 23, 68, 0.15);
+      color: var(--color-danger);
+      box-shadow: 0 0 16px rgba(255, 23, 68, 0.25);
+    }
+
+    .quality-badge.analyzing {
+      background: rgba(123, 47, 190, 0.2);
+      color: var(--color-primary-light);
+      box-shadow: 0 0 16px rgba(123, 47, 190, 0.3);
+    }
+
+    /* Metrics Grid */
+    .quality-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    @media (max-width: 480px) {
+      .quality-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-card {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      transition: all var(--transition-base);
+    }
+
+    .metric-card.pass {
+      border-color: rgba(0, 230, 118, 0.3);
+    }
+
+    .metric-card.fail {
+      border-color: rgba(255, 23, 68, 0.3);
+      background: rgba(255, 23, 68, 0.05);
+    }
+
+    .metric-icon {
+      font-size: 1.6rem;
+      flex-shrink: 0;
+      width: 36px;
+      text-align: center;
+    }
+
+    .metric-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--color-text-dim);
+      margin-bottom: 3px;
+    }
+
+    .metric-value {
+      font-family: var(--font-heading);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .metric-bar-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .metric-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 0%;
+    }
+
+    .metric-bar-fill.green {
+      background: linear-gradient(90deg, var(--color-success), #69f0ae);
+    }
+
+    .metric-bar-fill.red {
+      background: linear-gradient(90deg, var(--color-danger), #ff5252);
+    }
+
+    /* Quality Messages */
+    .quality-messages {
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: var(--radius-md);
+      padding: var(--space-md) var(--space-lg);
+      border: 1px solid var(--color-border);
+    }
+
+    .quality-messages.error {
+      border-color: rgba(255, 23, 68, 0.3);
+      background: rgba(255, 23, 68, 0.06);
+    }
+
+    .quality-messages.success {
+      border-color: rgba(0, 230, 118, 0.3);
+      background: rgba(0, 230, 118, 0.06);
+    }
+
+    .quality-message-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      line-height: 1.5;
+    }
+
+    .quality-message-item + .quality-message-item {
+      margin-top: var(--space-sm);
+    }
+
+    .quality-message-item .msg-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Enhancement Progress */
+    .enhancement-status {
+      display: none;
+      text-align: center;
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      border-radius: var(--radius-md);
+      background: rgba(123, 47, 190, 0.1);
+      border: 1px solid rgba(123, 47, 190, 0.25);
+      animation: fadeInUp 0.4s ease;
+    }
+
+    .enhancement-status.show {
+      display: block;
+    }
+
+    .enhancement-status.done {
+      background: rgba(0, 230, 118, 0.08);
+      border-color: rgba(0, 230, 118, 0.25);
+    }
+
+    .enhancement-text {
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+    }
+
+    .enhance-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(155, 95, 214, 0.3);
+      border-top-color: var(--color-primary-light);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    /* Analyzing overlay */
+    .analyzing-overlay {
+      display: none;
+      text-align: center;
+      padding: var(--space-xl);
+    }
+
+    .analyzing-overlay.show {
+      display: block;
+    }
+
+    .analyzing-text {
+      font-size: 1rem;
+      color: var(--color-text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+    }
+
+    .analyzing-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(155, 95, 214, 0.3);
+      border-top-color: var(--color-primary-light);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 8px rgba(0, 230, 118, 0.2); }
+      50% { box-shadow: 0 0 20px rgba(0, 230, 118, 0.5); }
+    }
+
+    .metric-card.pass {
+      animation: pulseGlow 2s ease-in-out 1;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <!-- Navbar -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <a href="index.html" class="navbar-brand">
+      <span class="shield-icon" aria-hidden="true">🛡️</span>
+      SheShield
+    </a>
+    <button class="hamburger" aria-label="Toggle navigation menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="navbar-nav">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="alerts.html">Alerts</a>
+      <a href="#" onclick="logout()" class="nav-cta" style="background:var(--color-surface);color:var(--color-text)!important;">Logout</a>
+    </div>
+  </nav>
+
+  <main id="main" class="upload-page">
+    <div class="upload-wrapper animate-fade-in-up">
+      <div class="upload-header">
+        <h1>🛡️ Secure Photo Upload</h1>
+        <p>Upload your image for AI-powered deepfake detection and digital fingerprinting.</p>
+      </div>
+
+      <div class="glass-card upload-card" id="upload-card">
+        <!-- Drop Zone -->
+        <div class="upload-zone" id="upload-zone" role="button" tabindex="0"
+             aria-label="Click or drag and drop to upload your photo">
+          <div class="upload-icon" aria-hidden="true">📤</div>
+          <h3>Drag &amp; drop your photo here</h3>
+          <p>or click to browse · JPG, PNG, WEBP up to 500 MB</p>
+          <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp"
+                 class="sr-only" aria-label="Select image file" />
+        </div>
+
+        <!-- File Preview -->
+        <div class="file-preview" id="file-preview" aria-live="polite">
+          <img class="preview-img" id="preview-img" src="" alt="Preview of uploaded image" />
+          <div class="file-info">
+            <div class="file-name" id="file-name"></div>
+            <div class="file-size" id="file-size"></div>
+          </div>
+          <button class="btn btn-secondary btn-sm remove-btn" id="remove-btn" aria-label="Remove uploaded file">
+            ✕ Remove
+          </button>
+        </div>
+
+        <!-- Analyzing Overlay -->
+        <div class="analyzing-overlay" id="analyzing-overlay" aria-live="polite">
+          <div class="analyzing-text">
+            <span class="analyzing-spinner"></span>
+            Analyzing image quality...
+          </div>
+        </div>
+
+        <!-- Quality Validation Panel -->
+        <div class="quality-panel" id="quality-panel" aria-live="polite">
+          <div class="quality-panel-header">
+            <div class="quality-panel-title">
+              📊 Quality Analysis
+            </div>
+            <span class="quality-badge" id="quality-badge"></span>
+          </div>
+
+          <div class="quality-metrics" id="quality-metrics">
+            <div class="metric-card" id="metric-brightness">
+              <div class="metric-icon">☀️</div>
+              <div class="metric-details">
+                <div class="metric-label">Brightness</div>
+                <div class="metric-value" id="val-brightness">—</div>
+                <div class="metric-bar-track"><div class="metric-bar-fill" id="bar-brightness"></div></div>
+              </div>
+            </div>
+            <div class="metric-card" id="metric-sharpness">
+              <div class="metric-icon">🔍</div>
+              <div class="metric-details">
+                <div class="metric-label">Sharpness</div>
+                <div class="metric-value" id="val-sharpness">—</div>
+                <div class="metric-bar-track"><div class="metric-bar-fill" id="bar-sharpness"></div></div>
+              </div>
+            </div>
+            <div class="metric-card" id="metric-resolution">
+              <div class="metric-icon">📐</div>
+              <div class="metric-details">
+                <div class="metric-label">Resolution</div>
+                <div class="metric-value" id="val-resolution">—</div>
+                <div class="metric-bar-track"><div class="metric-bar-fill" id="bar-resolution"></div></div>
+              </div>
+            </div>
+            <div class="metric-card" id="metric-noise">
+              <div class="metric-icon">📡</div>
+              <div class="metric-details">
+                <div class="metric-label">Noise Level</div>
+                <div class="metric-value" id="val-noise">—</div>
+                <div class="metric-bar-track"><div class="metric-bar-fill" id="bar-noise"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Messages -->
+          <div class="quality-messages" id="quality-messages"></div>
+
+          <!-- Enhancement Status -->
+          <div class="enhancement-status" id="enhancement-status">
+            <div class="enhancement-text" id="enhancement-text">
+              <span class="enhance-spinner"></span>
+              Enhancing image clarity &amp; contrast...
+            </div>
+          </div>
+        </div>
+
+        <!-- Scan Button -->
+        <div class="scan-btn-wrapper">
+          <button class="btn btn-primary scan-btn" id="scan-btn" disabled aria-label="Scan uploaded image">
+            <span class="btn-text">🔍 Scan Now</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <!-- Scan Result -->
+        <div class="scan-result" id="scan-result" aria-live="polite"></div>
+
+        <!-- Privacy Note -->
+        <div class="privacy-note">
+          <span class="lock-icon" aria-hidden="true">🔒</span>
+          Your image is encrypted and never stored permanently.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/user-data.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="app.js"></script>
+  <script src="js/api.js?v=2"></script>
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/image-validator.js?v=1"></script>
+  <script src="js/upload.js?v=3"></script>
+  <script>
+    document.getElementById('remove-btn').addEventListener('click', () => {
+        document.getElementById('file-input').value = '';
+        document.getElementById('file-preview').classList.remove('show');
+        document.getElementById('upload-zone').style.display = '';
+        document.getElementById('quality-panel').classList.remove('show');
+        document.getElementById('analyzing-overlay').classList.remove('show');
+        document.getElementById('enhancement-status').classList.remove('show', 'done');
+        const scanBtn = document.getElementById('scan-btn');
+        if (scanBtn) {
+            scanBtn.disabled = true;
+            scanBtn.classList.remove('loading');
+            scanBtn.innerHTML = '<span class="btn-text">🔍 Scan Now</span><span class="spinner" aria-hidden="true"></span>';
+        }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SheShield — AI-powered deepfake & image misuse detection built for women, by women. Protect your digital identity." />
+  <title>SheShield — Protect Your Digital Identity</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <style>
+    /* --- Landing Page Specific --- */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: calc(var(--navbar-height) + var(--space-3xl)) var(--space-xl) var(--space-3xl);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(123, 47, 190, 0.2) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .hero-shield {
+      font-size: 5rem;
+      display: inline-block;
+      animation: shieldFloat 4s ease-in-out infinite;
+      margin-bottom: var(--space-xl);
+      filter: drop-shadow(0 0 30px rgba(255, 45, 120, 0.4));
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 700;
+      margin-bottom: var(--space-md);
+      background: linear-gradient(135deg, var(--color-text) 0%, var(--color-primary-light) 50%, var(--color-accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--color-text-muted);
+      max-width: 640px;
+      margin: 0 auto var(--space-2xl);
+      line-height: 1.7;
+    }
+
+    .hero-cta {
+      font-size: 1.15rem;
+      padding: var(--space-md) var(--space-2xl);
+      animation: glowPulse 3s ease-in-out infinite;
+    }
+
+    /* Feature Cards */
+    .features { padding-bottom: var(--space-3xl); }
+
+    .feature-card {
+      text-align: center;
+      padding: var(--space-2xl) var(--space-xl);
+    }
+
+    .feature-card .feature-icon {
+      font-size: 2.8rem;
+      margin-bottom: var(--space-lg);
+      display: inline-block;
+      animation: float 3s ease-in-out infinite;
+    }
+    .feature-card:nth-child(2) .feature-icon { animation-delay: 0.5s; }
+    .feature-card:nth-child(3) .feature-icon { animation-delay: 1s; }
+
+    .feature-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: var(--space-sm);
+    }
+
+    .feature-card p {
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* How It Works */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-xl);
+      position: relative;
+    }
+
+    .steps-grid::before {
+      content: '';
+      position: absolute;
+      top: 60px; left: 15%; right: 15%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--color-primary), var(--color-accent), transparent);
+      z-index: 0;
+    }
+
+    @media (max-width: 768px) {
+      .steps-grid { grid-template-columns: 1fr; }
+      .steps-grid::before { display: none; }
+    }
+
+    .step-card {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-number {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin: 0 auto var(--space-lg);
+      box-shadow: var(--shadow-glow-accent);
+    }
+
+    .step-card .step-icon {
+      font-size: 2.2rem;
+      margin-bottom: var(--space-md);
+    }
+
+    .step-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: var(--space-sm);
+    }
+
+    .step-card p {
+      color: var(--color-text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Trust badges */
+    .trust-section {
+      text-align: center;
+      padding: var(--space-2xl) 0;
+    }
+    .trust-badges {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-2xl);
+      flex-wrap: wrap;
+      margin-top: var(--space-xl);
+    }
+    .trust-badge {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--color-text-dim);
+      font-size: 0.9rem;
+    }
+    .trust-badge .trust-icon {
+      font-size: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <!-- Navbar -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <a href="index.html" class="navbar-brand">
+      <span class="shield-icon" aria-hidden="true">🛡️</span>
+      SheShield
+    </a>
+    <button class="hamburger" aria-label="Toggle navigation menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="navbar-nav">
+      <a href="index.html" class="active">Home</a>
+      <a href="login.html">Login</a>
+      <a href="login.html?tab=register" class="nav-cta">Get Started</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <main id="main">
+    <section class="hero" aria-label="Hero">
+      <div class="container">
+        <div class="hero-shield" aria-hidden="true">🛡️</div>
+        <h1 class="animate-fade-in-up">Protect Your Digital Identity</h1>
+        <p class="hero-sub animate-fade-in-up animate-delay-1">
+          AI-powered deepfake &amp; image misuse detection — built for women, by women.
+        </p>
+        <a href="login.html?tab=register" class="btn btn-primary hero-cta animate-fade-in-up animate-delay-2" role="button">
+          Upload Your Photo Now
+        </a>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features section" aria-label="Features">
+      <div class="container">
+        <h2 class="section-title" data-animate>Why SheShield?</h2>
+        <p class="section-subtitle" data-animate>Advanced AI technology to keep your images safe across the internet.</p>
+        <div class="grid-3">
+          <div class="glass-card feature-card" data-animate>
+            <div class="feature-icon">🔏</div>
+            <h3>Image Fingerprinting</h3>
+            <p>Generate a unique digital fingerprint for your photos and track them across the web in real-time.</p>
+          </div>
+          <div class="glass-card feature-card" data-animate>
+            <div class="feature-icon">🤖</div>
+            <h3>Deepfake Detection</h3>
+            <p>Our AI scans for face-swaps, manipulated images, and synthetic media with 99.2% accuracy.</p>
+          </div>
+          <div class="glass-card feature-card" data-animate>
+            <div class="feature-icon">🔔</div>
+            <h3>Real-Time Alerts</h3>
+            <p>Get instant notifications when your image is detected on unauthorized platforms or websites.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section" aria-label="How it works">
+      <div class="container">
+        <h2 class="section-title" data-animate>How It Works</h2>
+        <p class="section-subtitle" data-animate>Three simple steps to protect your digital presence.</p>
+        <div class="steps-grid">
+          <div class="step-card" data-animate>
+            <div class="step-number">1</div>
+            <div class="step-icon">📤</div>
+            <h3>Upload</h3>
+            <p>Securely upload your photo with end-to-end encryption.</p>
+          </div>
+          <div class="step-card" data-animate>
+            <div class="step-number">2</div>
+            <div class="step-icon">🔍</div>
+            <h3>Scan</h3>
+            <p>Our AI analyzes your image for deepfakes and tracks it across the web.</p>
+          </div>
+          <div class="step-card" data-animate>
+            <div class="step-number">3</div>
+            <div class="step-icon">🚨</div>
+            <h3>Get Alerted</h3>
+            <p>Receive real-time alerts if your image is found or misused anywhere online.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust -->
+    <section class="trust-section section" aria-label="Trust badges">
+      <div class="container" data-animate>
+        <h2 class="section-title">Built with Trust</h2>
+        <div class="trust-badges">
+          <div class="trust-badge">
+            <span class="trust-icon">🔒</span>
+            <span>End-to-End Encrypted</span>
+          </div>
+          <div class="trust-badge">
+            <span class="trust-icon">🗑️</span>
+            <span>No Permanent Storage</span>
+          </div>
+          <div class="trust-badge">
+            <span class="trust-icon">🏛️</span>
+            <span>GDPR Compliant</span>
+          </div>
+          <div class="trust-badge">
+            <span class="trust-icon">👩‍💻</span>
+            <span>Women-Led Team</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p><span class="footer-brand">ShieldHer Tech</span> — Hack'Her'Thon 3.0</p>
+    <p style="margin-top: var(--space-sm); font-size: 0.8rem;">&copy; 2026 SheShield. All rights reserved.</p>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div class="modal-overlay" id="auth-modal">
+    <div class="modal-content">
+      <button class="modal-close" aria-label="Close modal" onclick="closeAuthModal()">&times;</button>
+      
+      <!-- Login Form -->
+      <div id="login-form">
+        <div class="modal-header">
+          <h2>Welcome Back</h2>
+          <p>Login to your SheShield account.</p>
+        </div>
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" class="form-input" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Login</button>
+        </form>
+        <div class="auth-switch">
+          Don't have an account? <a onclick="toggleAuth('register')">Sign up</a>
+        </div>
+      </div>
+
+      <!-- Register Form -->
+      <div id="register-form" style="display: none;">
+        <div class="modal-header">
+          <h2>Create Account</h2>
+          <p>Join SheShield to protect your digital identity.</p>
+        </div>
+        <form onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email Address</label>
+            <input type="email" id="reg-email" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password (min 6 chars)</label>
+            <input type="password" id="reg-password" class="form-input" required minlength="6"/>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Create Account</button>
+        </form>
+        <div class="auth-switch">
+          Already have an account? <a onclick="toggleAuth('login')">Login</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // Update Navbar and CTA if User is Logged In
+    const token = localStorage.getItem("sheshield_token");
+    if (token) {
+        // Change Navbar to match authenticated pages
+        const nav = document.querySelector('.navbar-nav');
+        if (nav) {
+            nav.innerHTML = `
+              <a href="index.html" class="active">Home</a>
+              <a href="dashboard.html">Dashboard</a>
+              <a href="alerts.html">Alerts</a>
+              <a href="#" onclick="logout()" class="nav-cta" style="background:var(--color-surface);color:var(--color-text)!important;">Logout</a>
+            `;
+        }
+
+        // Change Hero CTA
+        const heroCta = document.querySelector('.hero-cta');
+        if (heroCta) {
+            heroCta.href = "upload.html";
+            heroCta.textContent = "Go to Dashboard";
+            heroCta.removeAttribute("onclick");
+        }
+    }
+
+    // Modal UI logic
+    const modal = document.getElementById('auth-modal');
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+
+    function openAuthModal(type = 'login') {
+      toggleAuth(type);
+      modal.classList.add('active');
+    }
+
+    function closeAuthModal() {
+      modal.classList.remove('active');
+    }
+
+    function toggleAuth(type) {
+      if (type === 'login') {
+        loginForm.style.display = 'block';
+        registerForm.style.display = 'none';
+      } else {
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'block';
+      }
+    }
+
+    // Auth Submit Handlers
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      const originalText = btn.textContent;
+      btn.textContent = "Logging in...";
+      btn.disabled = true;
+
+      try {
+        await window.login(
+          document.getElementById('login-email').value,
+          document.getElementById('login-password').value
+        );
+      } catch (err) {
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      const originalText = btn.textContent;
+      btn.textContent = "Creating...";
+      btn.disabled = true;
+
+      try {
+        await window.register(
+          document.getElementById('reg-name').value,
+          document.getElementById('reg-email').value,
+          document.getElementById('reg-password').value
+        );
+      } catch (err) {
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }
+    }
+  </script>
+  <script src="js/user-data.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SheShield Dashboard — Monitor your scanned images, threats detected, and real-time alerts." />
+  <title>Dashboard — SheShield</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Dashboard Page Specific */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: var(--space-xl);
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+
+    @media (max-width: 640px) {
+      .stats-row { grid-template-columns: 1fr; }
+    }
+
+    .scans-section,
+    .chart-section {
+      margin-bottom: var(--space-xl);
+    }
+
+    .section-heading {
+      font-size: 1.1rem;
+      margin-bottom: var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+    }
+
+    /* Right panel */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xl);
+    }
+
+    .alert-panel-title {
+      font-size: 1.1rem;
+      margin-bottom: var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .alert-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .mini-alert {
+      padding: var(--space-md);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      transition: all var(--transition-base);
+    }
+
+    .mini-alert:hover {
+      border-color: var(--color-border-glow);
+    }
+
+    .mini-alert.critical {
+      border-color: rgba(255, 23, 68, 0.3);
+      animation: glowPulse 3s ease-in-out infinite;
+    }
+
+    .mini-alert-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-xs);
+    }
+
+    .mini-alert-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .mini-alert-time {
+      font-size: 0.75rem;
+      color: var(--color-text-dim);
+    }
+
+    .mini-alert-desc {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+    }
+
+    /* Chart area */
+    .chart-card {
+      padding: var(--space-xl);
+    }
+
+    /* Loading skeleton rows */
+    .skeleton-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <!-- Navbar -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <a href="index.html" class="navbar-brand">
+      <span class="shield-icon" aria-hidden="true">🛡️</span>
+      SheShield
+    </a>
+    <button class="hamburger" aria-label="Toggle sidebar menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="navbar-nav">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html" class="active">Dashboard</a>
+      <a href="alerts.html">Alerts</a>
+      <a href="#" onclick="logout()" class="nav-cta" style="background:var(--color-surface);color:var(--color-text)!important;">Logout</a>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" role="navigation" aria-label="Sidebar navigation">
+    <div class="sidebar-section-title">Main Menu</div>
+    <nav class="sidebar-nav">
+      <a href="index.html"><span class="nav-icon">🏠</span> Home</a>
+      <a href="upload.html"><span class="nav-icon">📤</span> Upload</a>
+      <a href="dashboard.html" class="active"><span class="nav-icon">📊</span> Dashboard</a>
+      <a href="alerts.html"><span class="nav-icon">🔔</span> Alerts</a>
+      <a href="social-scan.html"><span class="nav-icon">🌐</span> Social Scan</a>
+    </nav>
+    <div class="sidebar-section-title" style="margin-top: var(--space-xl);">Analytics</div>
+    <nav class="sidebar-nav">
+      <a href="reports.html"><span class="nav-icon">📈</span> Reports</a>
+      <a href="settings.html"><span class="nav-icon">⚙️</span> Settings</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main id="main" class="main-with-sidebar">
+    <div class="page-header animate-fade-in-up">
+      <h1>Dashboard</h1>
+      <p>Monitor your images, threats, and alerts in real-time.</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+      <div class="glass-card stat-card animate-fade-in-up animate-delay-1">
+        <div class="stat-icon" aria-hidden="true">📷</div>
+        <div class="stat-number" id="stat-scanned">0</div>
+        <div class="stat-label">Images Scanned</div>
+      </div>
+      <div class="glass-card stat-card animate-fade-in-up animate-delay-2">
+        <div class="stat-icon" aria-hidden="true">⚠️</div>
+        <div class="stat-number" id="stat-threats" style="--color-primary-light: var(--color-warning)">0</div>
+        <div class="stat-label">Threats Detected</div>
+      </div>
+      <div class="glass-card stat-card animate-fade-in-up animate-delay-3">
+        <div class="stat-icon" aria-hidden="true">🚨</div>
+        <div class="stat-number" id="stat-alerts" style="--color-primary-light: var(--color-danger)">0</div>
+        <div class="stat-label">Alerts Sent</div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <!-- Left Column -->
+      <div>
+        <!-- Recent Scans -->
+        <div class="scans-section">
+          <h2 class="section-heading">📋 Recent Scans</h2>
+          <div class="glass-card" style="padding: 0; overflow: hidden;">
+            <!-- Skeleton Loader (shown initially) -->
+            <div id="skeleton-loader">
+              <div class="skeleton-row"><div class="skeleton skeleton-circle"></div><div class="skeleton skeleton-text" style="flex:1"></div><div class="skeleton skeleton-text short"></div></div>
+              <div class="skeleton-row"><div class="skeleton skeleton-circle"></div><div class="skeleton skeleton-text" style="flex:1"></div><div class="skeleton skeleton-text short"></div></div>
+              <div class="skeleton-row"><div class="skeleton skeleton-circle"></div><div class="skeleton skeleton-text" style="flex:1"></div><div class="skeleton skeleton-text short"></div></div>
+            </div>
+            <!-- Actual Table (hidden initially) -->
+            <div class="table-wrapper" id="scans-table" style="display:none;">
+              <table class="data-table" aria-label="Recent scan results">
+                <thead>
+                  <tr>
+                    <th scope="col">Image</th>
+                    <th scope="col">File Name</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="scans-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="chart-section">
+          <h2 class="section-heading">📊 Scan Results Breakdown</h2>
+          <div class="glass-card chart-card">
+            <div class="chart-container" id="chart-container">
+              <div class="donut-chart">
+                <svg viewBox="0 0 120 120" aria-label="Donut chart showing scan breakdown">
+                  <circle id="donut-safe" cx="60" cy="60" r="48" stroke="var(--color-success)" stroke-dasharray="0 301.6" />
+                  <circle id="donut-risk" cx="60" cy="60" r="48" stroke="var(--color-warning)" stroke-dasharray="0 301.6" />
+                  <circle id="donut-deepfake" cx="60" cy="60" r="48" stroke="var(--color-danger)" stroke-dasharray="0 301.6" />
+                </svg>
+                <div class="donut-center">
+                  <span class="donut-number">0</span>
+                  <span class="donut-label">Total Scans</span>
+                </div>
+              </div>
+              <div class="chart-legend">
+                <div class="legend-item">
+                  <span class="legend-dot" style="background: var(--color-success)"></span>
+                  Safe — 0 (0%)
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot" style="background: var(--color-warning)"></span>
+                  Suspicious — 0 (0%)
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot" style="background: var(--color-danger)"></span>
+                  Deepfake — 0 (0%)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel -->
+      <div class="right-panel">
+        <div>
+          <h2 class="alert-panel-title">🔴 Live Alerts</h2>
+          <div class="alert-list" id="alert-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/user-data.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="app.js"></script>
+  <script src="js/api.js?v=2"></script>
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/dashboard.js?v=2"></script>
+  <script>
+    // Init sidebar for mobile
+    initSidebar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+flask
+flask-cors
+flask-jwt-extended
+pymongo
+python-dotenv
+opencv-python
+imagehash
+Pillow
+tensorflow
+numpy
+werkzeug
+bcrypt
+scikit-learn

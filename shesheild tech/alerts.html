@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SheShield Alerts — View all security alerts for detected image misuse and deepfakes." />
+  <title>Alerts — SheShield</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Alerts Page Specific */
+    .alerts-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .alert-full-card {
+      display: flex;
+      gap: var(--space-xl);
+      padding: var(--space-xl);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--color-border);
+      transition: all var(--transition-base);
+      animation: fadeInUp 0.5s ease both;
+    }
+
+    .alert-full-card:nth-child(2) { animation-delay: 0.1s; }
+    .alert-full-card:nth-child(3) { animation-delay: 0.2s; }
+    .alert-full-card:nth-child(4) { animation-delay: 0.3s; }
+
+    .alert-full-card:hover {
+      border-color: var(--color-border-glow);
+      box-shadow: var(--shadow-glow-primary);
+      transform: translateY(-2px);
+    }
+
+    .alert-full-card.severity-high {
+      border-color: rgba(255, 23, 68, 0.3);
+    }
+    .alert-full-card.severity-high:hover {
+      box-shadow: var(--shadow-glow-danger);
+    }
+
+    .alert-full-card.severity-medium {
+      border-color: rgba(255, 145, 0, 0.25);
+    }
+
+    .alert-full-card.severity-low {
+      border-color: rgba(255, 214, 0, 0.2);
+    }
+
+    .alert-thumb-wrapper {
+      flex-shrink: 0;
+      width: 100px;
+      height: 100px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      background: var(--color-surface-hover);
+    }
+
+    .alert-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .alert-content h3 {
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .alert-content .alert-description {
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .alert-meta-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-lg);
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--color-text-dim);
+    }
+
+    .alert-meta-row .meta-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .alert-actions-row {
+      display: flex;
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+    }
+
+    /* Filter bar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-xl);
+    }
+
+    .filter-btn {
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--radius-full);
+      background: var(--color-surface);
+      color: var(--color-text-muted);
+      border: 1px solid var(--color-border);
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all var(--transition-base);
+      cursor: pointer;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      color: var(--color-text);
+      border-color: var(--color-primary);
+      background: rgba(123, 47, 190, 0.15);
+    }
+
+    .filter-btn.active {
+      box-shadow: var(--shadow-glow-primary);
+    }
+
+    .alert-count {
+      margin-left: auto;
+      color: var(--color-text-dim);
+      font-size: 0.9rem;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: var(--space-3xl);
+      color: var(--color-text-dim);
+    }
+
+    .empty-state .empty-icon {
+      font-size: 4rem;
+      margin-bottom: var(--space-lg);
+      opacity: 0.5;
+    }
+
+    @media (max-width: 640px) {
+      .alert-full-card {
+        flex-direction: column;
+        gap: var(--space-md);
+      }
+      .alert-thumb-wrapper {
+        width: 100%; height: 140px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <!-- Navbar -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <a href="index.html" class="navbar-brand">
+      <span class="shield-icon" aria-hidden="true">🛡️</span>
+      SheShield
+    </a>
+    <button class="hamburger" aria-label="Toggle sidebar menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="navbar-nav">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="alerts.html" class="active">Alerts</a>
+      <a href="#" onclick="logout()" class="nav-cta" style="background:var(--color-surface);color:var(--color-text)!important;">Logout</a>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" role="navigation" aria-label="Sidebar navigation">
+    <div class="sidebar-section-title">Main Menu</div>
+    <nav class="sidebar-nav">
+      <a href="index.html"><span class="nav-icon">🏠</span> Home</a>
+      <a href="upload.html"><span class="nav-icon">📤</span> Upload</a>
+      <a href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <a href="alerts.html" class="active"><span class="nav-icon">🔔</span> Alerts</a>
+      <a href="social-scan.html"><span class="nav-icon">🌐</span> Social Scan</a>
+    </nav>
+    <div class="sidebar-section-title" style="margin-top: var(--space-xl);">Analytics</div>
+    <nav class="sidebar-nav">
+      <a href="reports.html"><span class="nav-icon">📈</span> Reports</a>
+      <a href="settings.html"><span class="nav-icon">⚙️</span> Settings</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main id="main" class="main-with-sidebar">
+    <div class="page-header animate-fade-in-up">
+      <h1>🔔 Alerts</h1>
+      <p>Review all detected threats and take action to protect your images.</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-bar animate-fade-in-up animate-delay-1">
+      <button class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+      <button class="filter-btn" data-filter="high" aria-pressed="false">🔴 High</button>
+      <button class="filter-btn" data-filter="medium" aria-pressed="false">🟠 Medium</button>
+      <button class="filter-btn" data-filter="low" aria-pressed="false">🟡 Low</button>
+      <span class="alert-count" id="alert-count"></span>
+    </div>
+
+    <!-- Alert Cards -->
+    <div class="alerts-grid" id="alerts-grid" aria-live="polite"></div>
+  </main>
+
+  <script src="js/user-data.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="app.js"></script>
+  <script src="js/api.js?v=2"></script>
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/alerts.js?v=2"></script>
+  <script>
+    // Actions
+    window.handleReport = function(id) {
+      if (typeof showToast === 'function') {
+        showToast('Report submitted! Our team will take action within 24 hours.', 'success');
+      }
+    };
+
+    // Filter clicks
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    if (filterBtns) {
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-pressed', 'false');
+          });
+          btn.classList.add('active');
+          btn.setAttribute('aria-pressed', 'true');
+          
+          const filter = btn.dataset.filter;
+          if (typeof window.renderAlerts === 'function' && window.currentAlerts) {
+              const filtered = filter === 'all' 
+                  ? window.currentAlerts 
+                  : window.currentAlerts.filter(a => a.severity.toLowerCase() === filter);
+              window.renderAlerts(filtered);
+          }
+        });
+      });
+    }
+
+    // Init sidebar for mobile
+    initSidebar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="View social network image misuse detection results." />
+  <title>Social Scan Results — SheShield</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Shared styles for sidebar layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: var(--space-xl);
+    }
+    @media (max-width: 1024px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Left Panel - Image Context & Risk Score */
+    .scan-context {
+      position: sticky;
+      top: calc(var(--navbar-height) + var(--space-xl));
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .scanned-img-wrapper {
+      width: 100%;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+      position: relative;
+    }
+
+    .scanned-img-wrapper img {
+      width: 100%;
+      height: 240px;
+      object-fit: contain;
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    .img-meta {
+      padding: var(--space-sm) var(--space-md);
+      background: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      text-align: center;
+    }
+
+    /* Risk Gauge */
+    .risk-gauge-card {
+      text-align: center;
+      padding: var(--space-xl) var(--space-lg);
+    }
+
+    .gauge-wrapper {
+      position: relative;
+      width: 180px;
+      height: 90px;
+      margin: 0 auto var(--space-lg);
+      overflow: hidden;
+    }
+
+    .gauge-bg {
+      position: absolute;
+      top: 0; left: 0;
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--color-border);
+      box-sizing: border-box;
+    }
+
+    .gauge-fill {
+      position: absolute;
+      top: 0; left: 0;
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      background: conic-gradient(
+        transparent 0deg,
+        transparent 90deg,
+        var(--color-danger) 90deg,
+        var(--color-warning) 180deg,
+        var(--color-success) 270deg,
+        transparent 270deg
+      );
+      transform: rotate(180deg);
+      clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
+      transition: transform 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    
+    /* Cover the bottom half of the circle */
+    .gauge-cover-bottom {
+      position: absolute;
+      top: 90px; left: 0;
+      width: 180px; height: 90px;
+      background: var(--color-surface);
+      z-index: 10;
+    }
+
+    .gauge-center {
+      position: absolute;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 20;
+    }
+
+    .risk-score-val {
+      font-family: var(--font-heading);
+      font-size: 2.5rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .risk-label {
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .risk-desc {
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    /* Right Panel - Platform Matches */
+    .scan-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: var(--space-xl);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .scan-title h2 {
+      font-size: 1.6rem;
+      margin-bottom: var(--space-xs);
+    }
+    .scan-title p {
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--space-3xl) var(--space-xl);
+      background: rgba(0, 230, 118, 0.05);
+      border-radius: var(--radius-lg);
+      border: 1px dashed rgba(0, 230, 118, 0.3);
+    }
+
+    .empty-state-icon {
+      font-size: 3rem;
+      margin-bottom: var(--space-md);
+    }
+
+    /* Match Cards */
+    .match-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .match-card {
+      display: flex;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      background: rgba(0, 0, 0, 0.15);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      transition: all var(--transition-base);
+    }
+
+    .match-card:hover {
+      border-color: var(--color-border-glow);
+      background: rgba(123, 47, 190, 0.05);
+      transform: translateX(4px);
+    }
+
+    .match-card.high-risk {
+      border-left: 4px solid var(--color-danger);
+    }
+    .match-card.medium-risk {
+      border-left: 4px solid var(--color-warning);
+    }
+    .match-card.low-risk {
+      border-left: 4px solid var(--color-success);
+    }
+
+    .platform-icon-wrap {
+      width: 60px; height: 60px;
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+      border: 1px solid var(--color-border);
+    }
+
+    .match-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .match-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: var(--space-xs);
+    }
+
+    .match-title {
+      font-weight: 600;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .match-subtitle {
+      font-size: 0.9rem;
+      color: var(--color-text-dim);
+      margin-bottom: var(--space-sm);
+    }
+
+    .match-profile-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 500;
+      color: var(--color-primary-light);
+    }
+
+    .match-meta {
+      display: flex;
+      gap: var(--space-lg);
+      font-size: 0.85rem;
+      margin-top: var(--space-sm);
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-label {
+      color: var(--color-text-dim);
+    }
+    .meta-val {
+      font-weight: 600;
+    }
+
+    .similarity-bar-wrapper {
+      width: 100px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-left: 6px;
+    }
+    .similarity-bar {
+      height: 100%;
+      border-radius: 4px;
+    }
+    .sim-high { background: var(--color-danger); }
+    .sim-med { background: var(--color-warning); }
+    .sim-low { background: var(--color-success); }
+
+    /* Skeleton Loading State for Results */
+    .skel-card {
+      height: 120px;
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--space-md);
+    }
+
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <!-- Navbar -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <a href="index.html" class="navbar-brand">
+      <span class="shield-icon" aria-hidden="true">🛡️</span>
+      SheShield
+    </a>
+    <button class="hamburger" aria-label="Toggle sidebar menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="navbar-nav">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="alerts.html">Alerts</a>
+      <a href="#" onclick="logout()" class="nav-cta" style="background:var(--color-surface);color:var(--color-text)!important;">Logout</a>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" role="navigation" aria-label="Sidebar navigation">
+    <div class="sidebar-section-title">Main Menu</div>
+    <nav class="sidebar-nav">
+      <a href="index.html"><span class="nav-icon">🏠</span> Home</a>
+      <a href="upload.html"><span class="nav-icon">📤</span> Upload</a>
+      <a href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <a href="alerts.html"><span class="nav-icon">🔔</span> Alerts</a>
+      <a href="#" class="active"><span class="nav-icon">🌐</span> Social Scan</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main id="main" class="main-with-sidebar">
+    <div class="dashboard-grid">
+      
+      <!-- Left Panel: Context & Risk -->
+      <div class="scan-context animate-fade-in-up">
+        
+        <!-- Image Preview -->
+        <div class="glass-card" style="padding: 0;">
+          <div class="scanned-img-wrapper">
+            <img id="scanned-image" src="" alt="Scanned image" />
+          </div>
+          <div class="img-meta" id="scan-timestamp">
+            Scanning...
+          </div>
+        </div>
+
+        <!-- Risk Gauge -->
+        <div class="glass-card risk-gauge-card">
+          <h3 style="margin-bottom: var(--space-xl); font-size: 1.1rem;">Misuse Risk Score</h3>
+          
+          <div class="gauge-wrapper">
+            <div class="gauge-bg"></div>
+            <!-- Standard rotation is -90deg to 90deg -->
+            <div class="gauge-fill" id="risk-gauge-fill" style="transform: rotate(-90deg);"></div>
+            <div class="gauge-cover-bottom"></div>
+            <div class="gauge-center">
+              <div class="risk-score-val" id="risk-score-val">0</div>
+              <div class="risk-label">/ 100</div>
+            </div>
+          </div>
+
+          <div class="risk-desc" id="risk-desc">
+            <span class="skeleton skeleton-text" style="margin: 0 auto; display:block;"></span>
+            <span class="skeleton skeleton-text short" style="margin: var(--space-xs) auto 0; display:block;"></span>
+          </div>
+
+          <!-- AI Threat Analysis Panel -->
+          <div id="threat-panel" style="margin-top: var(--space-lg); text-align: left; display: none;">
+            <h4 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: var(--color-text-dim); margin-bottom: var(--space-md);">🤖 AI Threat Analysis</h4>
+
+            <!-- Image Status Badge -->
+            <div style="text-align:center; margin-bottom: var(--space-md);">
+              <span id="image-status-badge" class="badge" style="font-size: 1rem; padding: 8px 20px;">—</span>
+            </div>
+
+            <!-- Deepfake Score -->
+            <div style="margin-bottom: var(--space-sm);">
+              <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px;">
+                <span style="color: var(--color-text-dim);">Deepfake Score</span>
+                <span id="deepfake-pct" style="font-weight: 700;">0%</span>
+              </div>
+              <div style="height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden;">
+                <div id="deepfake-bar" style="height: 100%; width: 0%; border-radius: 4px; transition: width 1.2s ease;"></div>
+              </div>
+            </div>
+
+            <!-- Misuse Risk -->
+            <div style="margin-bottom: var(--space-sm);">
+              <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px;">
+                <span style="color: var(--color-text-dim);">Image Misuse Risk</span>
+                <span id="misuse-pct" style="font-weight: 700;">0%</span>
+              </div>
+              <div style="height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden;">
+                <div id="misuse-bar" style="height: 100%; width: 0%; border-radius: 4px; transition: width 1.2s ease;"></div>
+              </div>
+            </div>
+
+            <!-- Combined Threat Level -->
+            <div style="text-align: center; margin-top: var(--space-md); padding: var(--space-md); background: rgba(0,0,0,0.2); border-radius: var(--radius-md); border: 1px solid var(--color-border);">
+              <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--color-text-dim);">Threat Level</div>
+              <div id="threat-level-text" style="font-size: 1.5rem; font-weight: 800; margin-top: 4px;">—</div>
+            </div>
+          </div>
+
+          <div style="margin-top: var(--space-xl);">
+            <a href="dashboard.html" class="btn btn-secondary btn-sm" style="width: 100%; margin-bottom: var(--space-sm);">View Dashboard</a>
+            <a href="upload.html" class="btn btn-primary btn-sm" style="width: 100%;">Upload Another</a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Panel: Match Results -->
+      <div class="scan-results animate-fade-in-up animate-delay-1">
+        
+        <div class="scan-header">
+          <div class="scan-title">
+            <h2>Social Network Tracking</h2>
+            <p id="scan-summary-text">Searching for your image across major platforms...</p>
+          </div>
+          <div>
+            <span class="badge badge-warning" id="scanning-badge">
+              <span class="spinner" style="width:12px; height:12px; border-width:2px;"></span> 
+              Running Reverse Search
+            </span>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="results-loading">
+          <div class="skel-card skeleton"></div>
+          <div class="skel-card skeleton"></div>
+          <div class="skel-card skeleton"></div>
+        </div>
+
+        <!-- Match List -->
+        <div class="match-list" id="match-list" style="display: none;">
+          <!-- Populated by JS -->
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <script src="js/user-data.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="app.js"></script>
+  <script src="js/api.js?v=2"></script>
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/social-scan.js"></script>
+  <script>
+    // Init sidebar for mobile
+    initSidebar();
+  </script>
+</body>
+</html>

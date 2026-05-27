@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Login to SheShield — AI-powered deepfake & image misuse detection built for women." />
+  <title>Login — SheShield</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <style>
+    /* ===== Login Page Layout ===== */
+    .login-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+    }
+
+    /* --- Left Panel: Branding --- */
+    .login-branding {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-3xl) var(--space-2xl);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-branding::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 30% 40%, rgba(123, 47, 190, 0.25) 0%, transparent 60%),
+        radial-gradient(ellipse at 70% 70%, rgba(255, 45, 120, 0.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .login-branding::after {
+      content: '';
+      position: absolute;
+      bottom: -40%; right: -20%;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(255, 45, 120, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .branding-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 420px;
+    }
+
+    .branding-shield {
+      font-size: 5rem;
+      display: inline-block;
+      margin-bottom: var(--space-xl);
+      animation: shieldFloat 4s ease-in-out infinite;
+      filter: drop-shadow(0 0 40px rgba(255, 45, 120, 0.4));
+    }
+
+    .branding-content h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      margin-bottom: var(--space-md);
+      background: linear-gradient(135deg, var(--color-text) 0%, var(--color-primary-light) 50%, var(--color-accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .branding-content p {
+      color: var(--color-text-muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      margin-bottom: var(--space-2xl);
+    }
+
+    .branding-features {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      text-align: left;
+      width: 100%;
+    }
+
+    .branding-feature {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--radius-md);
+      background: rgba(42, 14, 74, 0.4);
+      border: 1px solid rgba(123, 47, 190, 0.15);
+      transition: all var(--transition-base);
+    }
+
+    .branding-feature:hover {
+      border-color: var(--color-border-glow);
+      background: rgba(42, 14, 74, 0.6);
+      transform: translateX(4px);
+    }
+
+    .branding-feature .bf-icon {
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+
+    .branding-feature .bf-text {
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+    }
+
+    .branding-feature .bf-text strong {
+      color: var(--color-text);
+      display: block;
+      margin-bottom: 2px;
+      font-size: 0.95rem;
+    }
+
+    /* --- Right Panel: Form --- */
+    .login-form-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-3xl) var(--space-2xl);
+      position: relative;
+      background: rgba(26, 5, 51, 0.5);
+      border-left: 1px solid var(--color-border);
+    }
+
+    .login-form-panel::before {
+      content: '';
+      position: absolute;
+      top: -20%; left: -20%;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(123, 47, 190, 0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .form-container {
+      width: 100%;
+      max-width: 400px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .form-logo {
+      text-align: center;
+      margin-bottom: var(--space-2xl);
+    }
+
+    .form-logo a {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-heading);
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .form-logo .shield-icon {
+      font-size: 1.8rem;
+    }
+
+    .form-card {
+      background: var(--color-surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-2xl);
+      box-shadow: var(--shadow-lg), 0 0 60px rgba(123, 47, 190, 0.15);
+    }
+
+    .form-header {
+      text-align: center;
+      margin-bottom: var(--space-xl);
+    }
+
+    .form-header h2 {
+      font-size: 1.8rem;
+      margin-bottom: var(--space-xs);
+    }
+
+    .form-header p {
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Tab Switcher */
+    .auth-tabs {
+      display: flex;
+      border-radius: var(--radius-sm);
+      background: rgba(0, 0, 0, 0.2);
+      padding: 4px;
+      margin-bottom: var(--space-xl);
+      border: 1px solid rgba(123, 47, 190, 0.15);
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: calc(var(--radius-sm) - 2px);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      background: transparent;
+      transition: all var(--transition-base);
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .auth-tab:hover {
+      color: var(--color-text);
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-accent-dark));
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(255, 45, 120, 0.3);
+    }
+
+    /* Password toggle */
+    .password-wrapper {
+      position: relative;
+    }
+
+    .password-wrapper .form-input {
+      padding-right: 48px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      color: var(--color-text-dim);
+      font-size: 1.2rem;
+      padding: 4px;
+      cursor: pointer;
+      transition: color var(--transition-fast);
+    }
+
+    .password-toggle:hover {
+      color: var(--color-text);
+    }
+
+    /* Submit button */
+    .login-btn {
+      width: 100%;
+      margin-top: var(--space-lg);
+      padding: 14px var(--space-xl);
+      font-size: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-btn .btn-spinner {
+      display: none;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: var(--space-sm);
+    }
+
+    .login-btn.loading .btn-spinner {
+      display: inline-block;
+    }
+
+    .login-btn.loading .btn-label {
+      opacity: 0.7;
+    }
+
+    /* Divider */
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin: var(--space-xl) 0;
+      color: var(--color-text-dim);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--color-border);
+    }
+
+    /* Bottom links */
+    .form-footer {
+      text-align: center;
+      margin-top: var(--space-xl);
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+    }
+
+    .form-footer a {
+      color: var(--color-primary-light);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .form-footer a:hover {
+      color: var(--color-accent);
+      text-decoration: underline;
+    }
+
+    /* Error message */
+    .form-error {
+      display: none;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 23, 68, 0.1);
+      border: 1px solid rgba(255, 23, 68, 0.3);
+      color: var(--color-danger);
+      font-size: 0.85rem;
+      margin-bottom: var(--space-lg);
+      animation: fadeInUp 0.3s ease;
+    }
+
+    .form-error.show {
+      display: flex;
+    }
+
+    /* Bottom trust line */
+    .login-trust {
+      margin-top: var(--space-xl);
+      text-align: center;
+    }
+
+    .login-trust span {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: 0.8rem;
+      color: var(--color-text-dim);
+    }
+
+    .login-trust .trust-dot {
+      display: inline-block;
+      width: 6px; height: 6px;
+      background: var(--color-success);
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(0, 230, 118, 0.4);
+    }
+
+    /* --- Floating particles decoration --- */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      width: 3px; height: 3px;
+      background: var(--color-primary-light);
+      border-radius: 50%;
+      opacity: 0.3;
+      animation: particleFloat linear infinite;
+    }
+
+    @keyframes particleFloat {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.3; }
+      90% { opacity: 0.3; }
+      100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 900px) {
+      .login-page {
+        grid-template-columns: 1fr;
+      }
+
+      .login-branding {
+        display: none;
+      }
+
+      .login-form-panel {
+        border-left: none;
+        min-height: 100vh;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .login-form-panel {
+        padding: var(--space-xl) var(--space-md);
+      }
+
+      .form-card {
+        padding: var(--space-xl) var(--space-lg);
+      }
+
+      .form-header h2 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#login-section" class="skip-link">Skip to login</a>
+
+  <!-- Floating particles -->
+  <div class="particles" id="particles" aria-hidden="true"></div>
+
+  <div class="login-page">
+    <!-- Left Panel: Branding -->
+    <div class="login-branding">
+      <div class="branding-content animate-fade-in-up">
+        <div class="branding-shield" aria-hidden="true">🛡️</div>
+        <h1>SheShield</h1>
+        <p>AI-powered deepfake & image misuse detection — built for women, by women. Safeguard your digital identity today.</p>
+        <div class="branding-features">
+          <div class="branding-feature animate-fade-in-up animate-delay-1">
+            <span class="bf-icon">🔏</span>
+            <div class="bf-text">
+              <strong>Image Fingerprinting</strong>
+              Track your photos across the internet in real-time
+            </div>
+          </div>
+          <div class="branding-feature animate-fade-in-up animate-delay-2">
+            <span class="bf-icon">🤖</span>
+            <div class="bf-text">
+              <strong>Deepfake Detection</strong>
+              99.2% accuracy AI scanning for face-swaps & synthetic media
+            </div>
+          </div>
+          <div class="branding-feature animate-fade-in-up animate-delay-3">
+            <span class="bf-icon">🚨</span>
+            <div class="bf-text">
+              <strong>Real-Time Alerts</strong>
+              Instant notifications when misuse is detected
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Login/Register Form -->
+    <div class="login-form-panel" id="login-section">
+      <div class="form-container">
+        <!-- Logo -->
+        <div class="form-logo animate-fade-in-up">
+          <a href="index.html">
+            <span class="shield-icon" aria-hidden="true">🛡️</span>
+            SheShield
+          </a>
+        </div>
+
+        <!-- Form Card -->
+        <div class="form-card animate-fade-in-up animate-delay-1">
+          <!-- Tabs -->
+          <div class="auth-tabs" role="tablist">
+            <button class="auth-tab active" id="tab-login" role="tab" aria-selected="true" onclick="switchTab('login')">Login</button>
+            <button class="auth-tab" id="tab-register" role="tab" aria-selected="false" onclick="switchTab('register')">Sign Up</button>
+          </div>
+
+          <!-- Error message -->
+          <div class="form-error" id="form-error" role="alert">
+            <span>⚠️</span>
+            <span id="error-text"></span>
+          </div>
+
+          <!-- Login Form -->
+          <form id="login-form" onsubmit="handleLogin(event)" autocomplete="on">
+            <div class="form-header">
+              <h2>Welcome Back</h2>
+              <p>Login to your SheShield account</p>
+            </div>
+            <div class="form-group">
+              <label for="login-email">Email Address</label>
+              <input type="email" id="login-email" class="form-input" placeholder="you@example.com" required autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <div class="password-wrapper">
+                <input type="password" id="login-password" class="form-input" placeholder="Enter your password" required autocomplete="current-password" />
+                <button type="button" class="password-toggle" onclick="togglePassword('login-password', this)" aria-label="Show password">👁️</button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary login-btn" id="login-btn">
+              <span class="btn-spinner"></span>
+              <span class="btn-label">Login</span>
+            </button>
+          </form>
+
+          <!-- Register Form -->
+          <form id="register-form" onsubmit="handleRegister(event)" autocomplete="on" style="display: none;">
+            <div class="form-header">
+              <h2>Create Account</h2>
+              <p>Join SheShield to protect your digital identity</p>
+            </div>
+            <div class="form-group">
+              <label for="reg-name">Full Name</label>
+              <input type="text" id="reg-name" class="form-input" placeholder="Your full name" required autocomplete="name" />
+            </div>
+            <div class="form-group">
+              <label for="reg-email">Email Address</label>
+              <input type="email" id="reg-email" class="form-input" placeholder="you@example.com" required autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label for="reg-password">Password</label>
+              <div class="password-wrapper">
+                <input type="password" id="reg-password" class="form-input" placeholder="Min 6 characters" required minlength="6" autocomplete="new-password" />
+                <button type="button" class="password-toggle" onclick="togglePassword('reg-password', this)" aria-label="Show password">👁️</button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary login-btn" id="register-btn">
+              <span class="btn-spinner"></span>
+              <span class="btn-label">Create Account</span>
+            </button>
+          </form>
+
+          <!-- Divider -->
+          <div class="auth-divider">or</div>
+
+          <!-- Footer link -->
+          <div class="form-footer" id="footer-login">
+            Don't have an account? <a onclick="switchTab('register')">Sign up free</a>
+          </div>
+          <div class="form-footer" id="footer-register" style="display: none;">
+            Already have an account? <a onclick="switchTab('login')">Login here</a>
+          </div>
+        </div>
+
+        <!-- Trust badges -->
+        <div class="login-trust animate-fade-in-up animate-delay-3">
+          <span><span class="trust-dot"></span> End-to-end encrypted</span>
+          &nbsp;&nbsp;·&nbsp;&nbsp;
+          <span>🔒 GDPR Compliant</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/user-data.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Redirect to dashboard if already logged in
+    const token = localStorage.getItem("sheshield_token");
+    if (token) {
+      window.location.href = "dashboard.html";
+    }
+
+    // --- Tab Switching ---
+    function switchTab(tab) {
+      const loginForm = document.getElementById('login-form');
+      const registerForm = document.getElementById('register-form');
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+      const footerLogin = document.getElementById('footer-login');
+      const footerRegister = document.getElementById('footer-register');
+      const formError = document.getElementById('form-error');
+
+      // Hide error
+      formError.classList.remove('show');
+
+      if (tab === 'login') {
+        loginForm.style.display = 'block';
+        registerForm.style.display = 'none';
+        tabLogin.classList.add('active');
+        tabLogin.setAttribute('aria-selected', 'true');
+        tabRegister.classList.remove('active');
+        tabRegister.setAttribute('aria-selected', 'false');
+        footerLogin.style.display = 'block';
+        footerRegister.style.display = 'none';
+      } else {
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'block';
+        tabLogin.classList.remove('active');
+        tabLogin.setAttribute('aria-selected', 'false');
+        tabRegister.classList.add('active');
+        tabRegister.setAttribute('aria-selected', 'true');
+        footerLogin.style.display = 'none';
+        footerRegister.style.display = 'block';
+      }
+    }
+
+    // --- Password Visibility Toggle ---
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = '🙈';
+        btn.setAttribute('aria-label', 'Hide password');
+      } else {
+        input.type = 'password';
+        btn.textContent = '👁️';
+        btn.setAttribute('aria-label', 'Show password');
+      }
+    }
+
+    // --- Show Error ---
+    function showFormError(message) {
+      const formError = document.getElementById('form-error');
+      const errorText = document.getElementById('error-text');
+      errorText.textContent = message;
+      formError.classList.add('show');
+    }
+
+    // --- Login Handler ---
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('login-btn');
+      const formError = document.getElementById('form-error');
+      formError.classList.remove('show');
+
+      btn.classList.add('loading');
+      btn.disabled = true;
+
+      try {
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+
+        const data = await apiCall("/auth/login", "POST", { email, password });
+        localStorage.setItem("sheshield_token", data.data.access_token);
+        localStorage.setItem("sheshield_user", JSON.stringify(data.data.user));
+        // Redirect to profile setup if not complete, else dashboard
+        if (!data.data.user.profile_complete) {
+          window.location.href = "profile-setup.html";
+        } else {
+          window.location.href = "dashboard.html";
+        }
+      } catch (err) {
+        showFormError(err.message || "Login failed. Please check your credentials.");
+        btn.classList.remove('loading');
+        btn.disabled = false;
+      }
+    }
+
+    // --- Register Handler ---
+    async function handleRegister(e) {
+      e.preventDefault();
+      const btn = document.getElementById('register-btn');
+      const formError = document.getElementById('form-error');
+      formError.classList.remove('show');
+
+      btn.classList.add('loading');
+      btn.disabled = true;
+
+      try {
+        const name = document.getElementById('reg-name').value;
+        const email = document.getElementById('reg-email').value;
+        const password = document.getElementById('reg-password').value;
+
+        const data = await apiCall("/auth/register", "POST", { name, email, password });
+        localStorage.setItem("sheshield_token", data.data.access_token);
+        localStorage.setItem("sheshield_user", JSON.stringify(data.data.user));
+        // Always go to profile setup after registration
+        window.location.href = "profile-setup.html";
+      } catch (err) {
+        showFormError(err.message || "Registration failed. Please try again.");
+        btn.classList.remove('loading');
+        btn.disabled = false;
+      }
+    }
+
+    // --- Floating Particles ---
+    function createParticles() {
+      const container = document.getElementById('particles');
+      const count = 30;
+      for (let i = 0; i < count; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDuration = (8 + Math.random() * 12) + 's';
+        particle.style.animationDelay = (Math.random() * 10) + 's';
+        particle.style.width = particle.style.height = (2 + Math.random() * 3) + 'px';
+        if (Math.random() > 0.5) {
+          particle.style.background = 'var(--color-accent)';
+        }
+        container.appendChild(particle);
+      }
+    }
+    createParticles();
+
+    // --- Check URL params for tab ---
+    const urlParams = new URLSearchParams(window.location.search);
+    const tabParam = urlParams.get('tab');
+    if (tabParam === 'register') {
+      switchTab('register');
+    }
+  </script>
+</body>
+</html>

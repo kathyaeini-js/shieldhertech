@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Set up your SheShield profile — help us personalize your digital safety experience." />
+  <title>Profile Setup — SheShield</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <style>
+    /* ===== Profile Setup Page ===== */
+    .setup-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--navbar-height) + var(--space-2xl)) var(--space-xl) var(--space-2xl);
+    }
+
+    .setup-container {
+      width: 100%;
+      max-width: 680px;
+      position: relative;
+    }
+
+    /* Progress Bar */
+    .progress-bar-wrapper {
+      margin-bottom: var(--space-2xl);
+    }
+
+    .progress-steps {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-sm);
+      position: relative;
+    }
+
+    .progress-steps::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 24px; right: 24px;
+      height: 2px;
+      background: var(--color-border);
+      transform: translateY(-50%);
+      z-index: 0;
+    }
+
+    .progress-fill {
+      position: absolute;
+      top: 50%;
+      left: 24px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+      transform: translateY(-50%);
+      z-index: 1;
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 10px rgba(255, 45, 120, 0.4);
+    }
+
+    .progress-step {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 1rem;
+      background: var(--color-base-light);
+      border: 2px solid var(--color-border);
+      color: var(--color-text-dim);
+      position: relative;
+      z-index: 2;
+      transition: all var(--transition-base);
+    }
+
+    .progress-step.active {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(255, 45, 120, 0.4);
+      transform: scale(1.1);
+    }
+
+    .progress-step.completed {
+      background: var(--color-success);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--color-text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .progress-label span {
+      width: 48px;
+      text-align: center;
+    }
+
+    /* Form Card */
+    .setup-card {
+      background: var(--color-surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-2xl);
+      box-shadow: var(--shadow-lg), 0 0 60px rgba(123, 47, 190, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .setup-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-accent), var(--color-primary));
+      background-size: 200% 100%;
+      animation: shimmer 3s linear infinite;
+    }
+
+    .step-header {
+      text-align: center;
+      margin-bottom: var(--space-xl);
+    }
+
+    .step-header .step-emoji {
+      font-size: 3rem;
+      display: inline-block;
+      margin-bottom: var(--space-md);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .step-header h2 {
+      font-size: 1.6rem;
+      margin-bottom: var(--space-xs);
+    }
+
+    .step-header p {
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Steps content */
+    .step-content {
+      display: none;
+    }
+
+    .step-content.active {
+      display: block;
+      animation: fadeInUp 0.4s ease;
+    }
+
+    /* Form rows */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-lg);
+    }
+
+    @media (max-width: 560px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    /* Select styling */
+    .form-select {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--color-border);
+      color: var(--color-text);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-family: var(--font-body);
+      transition: all var(--transition-fast);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237a6a94' d='M6 8.5L1 3.5h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      cursor: pointer;
+    }
+
+    .form-select:focus {
+      outline: none;
+      border-color: var(--color-primary-light);
+      box-shadow: 0 0 0 3px rgba(123, 47, 190, 0.2);
+      background-color: rgba(0, 0, 0, 0.3);
+    }
+
+    .form-select option {
+      background: var(--color-base-light);
+      color: var(--color-text);
+    }
+
+    /* Checkbox grid for social media */
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 560px) {
+      .checkbox-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .checkbox-card {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border);
+      background: rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      transition: all var(--transition-base);
+      user-select: none;
+    }
+
+    .checkbox-card:hover {
+      border-color: var(--color-primary);
+      background: rgba(123, 47, 190, 0.1);
+    }
+
+    .checkbox-card.checked {
+      border-color: var(--color-accent);
+      background: rgba(255, 45, 120, 0.1);
+      box-shadow: 0 0 12px rgba(255, 45, 120, 0.15);
+    }
+
+    .checkbox-card input[type="checkbox"] {
+      display: none;
+    }
+
+    .checkbox-card .check-icon {
+      width: 20px; height: 20px;
+      border-radius: 4px;
+      border: 2px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      transition: all var(--transition-fast);
+      flex-shrink: 0;
+    }
+
+    .checkbox-card.checked .check-icon {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+    }
+
+    .checkbox-card .cb-label {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+    }
+
+    .checkbox-card.checked .cb-label {
+      color: var(--color-text);
+    }
+
+    .checkbox-card .cb-emoji {
+      font-size: 1.1rem;
+    }
+
+    /* Range slider */
+    .range-group {
+      margin-bottom: var(--space-lg);
+    }
+
+    .range-display {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-sm);
+    }
+
+    .range-value {
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--color-primary-light), var(--color-accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .range-slider {
+      width: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: var(--color-border);
+      border-radius: 3px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(255, 45, 120, 0.4);
+      transition: transform var(--transition-fast);
+    }
+
+    .range-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .range-slider::-moz-range-thumb {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 0 12px rgba(255, 45, 120, 0.4);
+    }
+
+    /* Navigation Buttons */
+    .step-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: var(--space-xl);
+      gap: var(--space-md);
+    }
+
+    .step-nav .btn {
+      min-width: 140px;
+    }
+
+    .btn-skip {
+      background: transparent;
+      color: var(--color-text-muted);
+      font-size: 0.9rem;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-full);
+      transition: all var(--transition-fast);
+    }
+
+    .btn-skip:hover {
+      color: var(--color-text);
+      background: rgba(255,255,255,0.05);
+    }
+
+    /* Success screen */
+    .success-screen {
+      text-align: center;
+      padding: var(--space-2xl) 0;
+    }
+
+    .success-icon {
+      font-size: 4rem;
+      display: inline-block;
+      margin-bottom: var(--space-xl);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .success-screen h2 {
+      font-size: 1.8rem;
+      margin-bottom: var(--space-sm);
+      background: linear-gradient(135deg, var(--color-text), var(--color-accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .success-screen p {
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-xl);
+      font-size: 1.05rem;
+    }
+
+    /* Confetti effect (CSS only) */
+    .confetti-wrapper {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      overflow: hidden;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px; height: 10px;
+      border-radius: 2px;
+      top: -10px;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 720px) {
+      .setup-container { max-width: 100%; }
+      .setup-card { padding: var(--space-xl) var(--space-lg); }
+    }
+
+    @media (max-width: 480px) {
+      .setup-page {
+        padding: calc(var(--navbar-height) + var(--space-md)) var(--space-md) var(--space-md);
+      }
+      .progress-step { width: 38px; height: 38px; font-size: 0.85rem; }
+      .step-header h2 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <!-- Navbar -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <a href="index.html" class="navbar-brand">
+      <span class="shield-icon" aria-hidden="true">🛡️</span>
+      SheShield
+    </a>
+  </nav>
+
+  <main id="main" class="setup-page">
+    <div class="setup-container">
+
+      <!-- Progress Bar -->
+      <div class="progress-bar-wrapper animate-fade-in-up">
+        <div class="progress-steps">
+          <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+          <div class="progress-step active" id="pstep-1">1</div>
+          <div class="progress-step" id="pstep-2">2</div>
+          <div class="progress-step" id="pstep-3">3</div>
+        </div>
+        <div class="progress-label">
+          <span>Personal</span>
+          <span>Social</span>
+          <span>Usage</span>
+        </div>
+      </div>
+
+      <!-- Form Card -->
+      <div class="setup-card animate-fade-in-up animate-delay-1">
+
+        <!-- ========== STEP 1: Personal Info ========== -->
+        <div class="step-content active" id="step-1">
+          <div class="step-header">
+            <div class="step-emoji">👤</div>
+            <h2>Personal Information</h2>
+            <p>Tell us a bit about yourself so we can better protect you.</p>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="profile-age">Age</label>
+              <input type="number" id="profile-age" class="form-input" placeholder="e.g. 22" min="13" max="100" required />
+            </div>
+            <div class="form-group">
+              <label for="profile-gender">Gender</label>
+              <select id="profile-gender" class="form-select" required>
+                <option value="" disabled selected>Select gender</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Non-binary">Non-binary</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="profile-occupation">Occupation</label>
+              <select id="profile-occupation" class="form-select">
+                <option value="" disabled selected>Select occupation</option>
+                <option value="Student">Student</option>
+                <option value="Working Professional">Working Professional</option>
+                <option value="Freelancer">Freelancer</option>
+                <option value="Homemaker">Homemaker</option>
+                <option value="Entrepreneur">Entrepreneur</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="profile-city">City</label>
+              <input type="text" id="profile-city" class="form-input" placeholder="e.g. Mumbai" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="profile-phone">Phone Number <span style="color: var(--color-text-dim); font-weight: 400; text-transform: none;">(optional)</span></label>
+            <input type="tel" id="profile-phone" class="form-input" placeholder="+91 XXXXX XXXXX" />
+          </div>
+
+          <div class="step-nav">
+            <button class="btn-skip" onclick="skipSetup()">Skip for now</button>
+            <button class="btn btn-primary" onclick="nextStep(1)">Next →</button>
+          </div>
+        </div>
+
+        <!-- ========== STEP 2: Social Media ========== -->
+        <div class="step-content" id="step-2">
+          <div class="step-header">
+            <div class="step-emoji">📱</div>
+            <h2>Social Media Usage</h2>
+            <p>Select the platforms you use — helps us monitor threats across them.</p>
+          </div>
+
+          <div class="form-group">
+            <label>Which social media platforms do you use?</label>
+            <div class="checkbox-grid" id="social-grid">
+              <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                <input type="checkbox" name="social_media" value="Instagram" />
+                <span class="check-icon">✓</span>
+                <span class="cb-emoji">📸</span>
+                <span class="cb-label">Instagram</span>
+              </label>
+              <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                <input type="checkbox" name="social_media" value="Facebook" />
+                <span class="check-icon">✓</span>
+                <span class="cb-emoji">👤</span>
+                <span class="cb-label">Facebook</span>
+              </label>
+              <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                <input type="checkbox" name="social_media" value="Snapchat" />
+                <span class="check-icon">✓</span>
+                <span class="cb-emoji">👻</span>
+                <span class="cb-label">Snapchat</span>
+              </label>
+              <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                <input type="checkbox" name="social_media" value="Twitter/X" />
+                <span class="check-icon">✓</span>
+                <span class="cb-emoji">🐦</span>
+                <span class="cb-label">Twitter/X</span>
+              </label>
+              <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                <input type="checkbox" name="social_media" value="LinkedIn" />
+                <span class="check-icon">✓</span>
+                <span class="cb-emoji">💼</span>
+                <span class="cb-label">LinkedIn</span>
+              </label>
+              <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                <input type="checkbox" name="social_media" value="TikTok" />
+                <span class="check-icon">✓</span>
+                <span class="cb-emoji">🎵</span>
+                <span class="cb-label">TikTok</span>
+              </label>
+              <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                <input type="checkbox" name="social_media" value="YouTube" />
+                <span class="check-icon">✓</span>
+                <span class="cb-emoji">▶️</span>
+                <span class="cb-label">YouTube</span>
+              </label>
+              <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                <input type="checkbox" name="social_media" value="WhatsApp" />
+                <span class="check-icon">✓</span>
+                <span class="cb-emoji">💬</span>
+                <span class="cb-label">WhatsApp</span>
+              </label>
+              <label class="checkbox-card" onclick="toggleCheckbox(this)">
+                <input type="checkbox" name="social_media" value="Telegram" />
+                <span class="check-icon">✓</span>
+                <span class="cb-emoji">✈️</span>
+                <span class="cb-label">Telegram</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="profile-most-used">Most Used Platform</label>
+            <select id="profile-most-used" class="form-select">
+              <option value="" disabled selected>Select your most used platform</option>
+              <option value="Instagram">Instagram</option>
+              <option value="Facebook">Facebook</option>
+              <option value="Snapchat">Snapchat</option>
+              <option value="Twitter/X">Twitter/X</option>
+              <option value="LinkedIn">LinkedIn</option>
+              <option value="TikTok">TikTok</option>
+              <option value="YouTube">YouTube</option>
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Telegram">Telegram</option>
+            </select>
+          </div>
+
+          <div class="step-nav">
+            <button class="btn btn-secondary" onclick="prevStep(2)">← Back</button>
+            <button class="btn btn-primary" onclick="nextStep(2)">Next →</button>
+          </div>
+        </div>
+
+        <!-- ========== STEP 3: App Usage ========== -->
+        <div class="step-content" id="step-3">
+          <div class="step-header">
+            <div class="step-emoji">⏱️</div>
+            <h2>App & Usage Details</h2>
+            <p>Help us understand how you use digital platforms.</p>
+          </div>
+
+          <div class="form-group">
+            <label for="profile-app-spec">What do you primarily use apps for?</label>
+            <select id="profile-app-spec" class="form-select">
+              <option value="" disabled selected>Select primary usage</option>
+              <option value="Social Networking">Social Networking & Connecting</option>
+              <option value="Content Creation">Content Creation & Sharing</option>
+              <option value="Entertainment">Entertainment & Media</option>
+              <option value="Professional">Professional & Work</option>
+              <option value="Education">Education & Learning</option>
+              <option value="Shopping">Shopping & E-commerce</option>
+              <option value="Dating">Dating & Relationships</option>
+              <option value="Gaming">Gaming</option>
+            </select>
+          </div>
+
+          <div class="range-group">
+            <label>Average daily social media usage</label>
+            <div class="range-display">
+              <span class="range-value" id="hours-display">3 hours</span>
+            </div>
+            <input type="range" class="range-slider" id="profile-hours" min="0" max="12" step="0.5" value="3"
+              oninput="updateHoursDisplay(this.value)" />
+            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--color-text-dim); margin-top: var(--space-xs);">
+              <span>0 hrs</span>
+              <span>6 hrs</span>
+              <span>12+ hrs</span>
+            </div>
+          </div>
+
+          <div class="step-nav">
+            <button class="btn btn-secondary" onclick="prevStep(3)">← Back</button>
+            <button class="btn btn-primary login-btn" id="submit-btn" onclick="submitProfile()">
+              <span class="btn-spinner"></span>
+              <span class="btn-label">Complete Setup ✨</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ========== SUCCESS ========== -->
+        <div class="step-content" id="step-success">
+          <div class="success-screen">
+            <div class="success-icon">🎉</div>
+            <h2>You're All Set!</h2>
+            <p>Your profile has been saved. You're now ready to protect your digital identity.</p>
+            <a href="dashboard.html" class="btn btn-primary" style="padding: 14px 48px; font-size: 1.05rem;">
+              Go to Dashboard →
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/user-data.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Guard: must be logged in
+    if (!localStorage.getItem("sheshield_token")) {
+      window.location.href = "login.html";
+    }
+
+    let currentStep = 1;
+    const totalSteps = 3;
+
+    // --- Step Navigation ---
+    function nextStep(from) {
+      if (from === 1) {
+        const age = document.getElementById('profile-age').value;
+        if (age && (age < 13 || age > 100)) {
+          if (typeof showToast === 'function') showToast("Please enter a valid age (13–100)", "warning");
+          return;
+        }
+      }
+      goToStep(from + 1);
+    }
+
+    function prevStep(from) {
+      goToStep(from - 1);
+    }
+
+    function goToStep(step) {
+      // Hide all steps
+      document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+      // Show target step
+      document.getElementById(`step-${step}`).classList.add('active');
+      currentStep = step;
+      updateProgress(step);
+    }
+
+    function updateProgress(step) {
+      const fill = document.getElementById('progress-fill');
+      const pct = ((step - 1) / (totalSteps - 1)) * 100;
+      // Offset for the circles
+      const fillWidth = `calc(${pct}% - ${pct > 0 ? '0px' : '0px'})`;
+      fill.style.width = `calc(${pct}%)`;
+
+      for (let i = 1; i <= totalSteps; i++) {
+        const pstep = document.getElementById(`pstep-${i}`);
+        pstep.classList.remove('active', 'completed');
+        if (i < step) {
+          pstep.classList.add('completed');
+          pstep.textContent = '✓';
+        } else if (i === step) {
+          pstep.classList.add('active');
+          pstep.textContent = i;
+        } else {
+          pstep.textContent = i;
+        }
+      }
+    }
+
+    // --- Checkbox Toggle ---
+    function toggleCheckbox(card) {
+      const cb = card.querySelector('input[type="checkbox"]');
+      cb.checked = !cb.checked;
+      card.classList.toggle('checked', cb.checked);
+    }
+
+    // --- Hours Display ---
+    function updateHoursDisplay(val) {
+      const num = parseFloat(val);
+      const display = document.getElementById('hours-display');
+      if (num === 0) {
+        display.textContent = 'Less than 1 hour';
+      } else if (num >= 12) {
+        display.textContent = '12+ hours';
+      } else if (num === 1) {
+        display.textContent = '1 hour';
+      } else {
+        display.textContent = `${num} hours`;
+      }
+    }
+
+    // --- Submit Profile ---
+    async function submitProfile() {
+      const btn = document.getElementById('submit-btn');
+      btn.classList.add('loading');
+      btn.disabled = true;
+
+      // Gather all data
+      const socialCheckboxes = document.querySelectorAll('input[name="social_media"]:checked');
+      const socialMedia = Array.from(socialCheckboxes).map(cb => cb.value);
+
+      const profileData = {
+        age: parseInt(document.getElementById('profile-age').value) || null,
+        gender: document.getElementById('profile-gender').value || null,
+        occupation: document.getElementById('profile-occupation').value || null,
+        city: document.getElementById('profile-city').value || null,
+        phone: document.getElementById('profile-phone').value || null,
+        social_media: socialMedia,
+        most_used_platform: document.getElementById('profile-most-used').value || null,
+        app_specification: document.getElementById('profile-app-spec').value || null,
+        app_usage_hours: parseFloat(document.getElementById('profile-hours').value) || 0,
+      };
+
+      // Remove null values
+      Object.keys(profileData).forEach(key => {
+        if (profileData[key] === null) delete profileData[key];
+      });
+
+      try {
+        const data = await apiCall("/auth/profile", "PUT", profileData);
+        // Update local storage
+        localStorage.setItem("sheshield_user", JSON.stringify(data.data.user));
+        
+        // Show success
+        document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+        document.getElementById('step-success').classList.add('active');
+        
+        // Update progress to completed
+        for (let i = 1; i <= totalSteps; i++) {
+          const pstep = document.getElementById(`pstep-${i}`);
+          pstep.classList.remove('active');
+          pstep.classList.add('completed');
+          pstep.textContent = '✓';
+        }
+        document.getElementById('progress-fill').style.width = '100%';
+
+        // Confetti!
+        launchConfetti();
+      } catch (err) {
+        if (typeof showToast === 'function') {
+          showToast(err.message || "Failed to save profile", "danger");
+        }
+        btn.classList.remove('loading');
+        btn.disabled = false;
+      }
+    }
+
+    // --- Skip Setup ---
+    function skipSetup() {
+      window.location.href = "dashboard.html";
+    }
+
+    // --- Confetti ---
+    function launchConfetti() {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'confetti-wrapper';
+      document.body.appendChild(wrapper);
+
+      const colors = ['#FF2D78', '#7B2FBE', '#00E676', '#FFB300', '#FF1744', '#9b5fd6', '#ff5f9e'];
+
+      for (let i = 0; i < 60; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+        confetti.style.animationDelay = (Math.random() * 0.8) + 's';
+        confetti.style.width = (6 + Math.random() * 8) + 'px';
+        confetti.style.height = (6 + Math.random() * 8) + 'px';
+        wrapper.appendChild(confetti);
+      }
+
+      setTimeout(() => wrapper.remove(), 4000);
+    }
+  </script>
+</body>
+</html>
